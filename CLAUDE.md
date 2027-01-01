@@ -15,6 +15,19 @@ cannot learn from the code. README.md says what the repository is.
 
 ## Conventions
 
+- `homeModules.opera`, `homeModules.opera-bookmarks` and `homeModules.pinned-chrome` are plain
+  paths and build from the consumer's `pkgs`. A module never reaches into its consumer: what it
+  cannot know is an option with no default (`opera.pluginDirs`, `pinnedChrome.pageToolsMarketplace`),
+  which the checks set as fixtures. The one exception until the plugins move here: the
+  `kattakath-skills` module argument, because opera-bookmarks generates its options from the
+  plugin's schema and an option cannot read `config`.
+- **Nothing here launches, focuses or relaunches Opera**, in a check or by hand. The package
+  tests run against stubs; the probe test runs only the read-only `opera-cdp status` against a
+  loopback stand-in. A relaunch under a live lease kills that caller's CDP targets, and a relaunch
+  can lose tabs, which is why every relaunch carries the tab snapshot in `opera-cdp`.
+- `packages/` files are copied into the store whole, so a comment there is part of a
+  derivation: edit them as code.
+
 - `.claude/rules/` files carry only this repository's delta plus a pointer to the global rule
   they refine (`.claude/rules/repo-rules.md`).
 - Commits and PRs carry no AI attribution (.claude/settings.json sets it; CI's no-ai-trailer
