@@ -32,7 +32,7 @@ jobs:
   # The plugin checks a Nix sandbox cannot run: `claude plugin validate` at the pinned CLI, and
   # every changed plugin's version must rise (shape and deps run in flake-check, lib.pluginChecks).
   plugin-ci:
-    uses: kattakath/.github/.github/workflows/plugin-ci.yml@740ef8966503d4148f6d6024c36b830437bccdb9 # v1.7.0
+    uses: kattakath/.github/.github/workflows/plugin-ci.yml@0815edcf3dfb1810e46ad5aeae858f6f6f335129 # v1.7.1
 
   gate:
     if: ${{ !cancelled() }}
