@@ -112,17 +112,12 @@ in
 
     # qwen reads the page-tools PLUGIN itself (it installs Claude-marketplace plugins as
     # git-cloned extensions under ~/.qwen/extensions), so no second copy of the server list.
-    # Its extension store is qwen's own state, so this is a guard, like claudeCodePlugins in
-    # nix-config's claude-plugins.nix: install only when missing, with --auto-update so a page-tools
-    # release reaches it without Nix. qwen is machine-wide (hosts/macos.nix).
-    # upstream-first: pinned home-manager/modules has no qwen-code module, and no community
-    # tool owns installing a qwen extension — qwen's own `extensions install` is the tool.
+    # The guard (what it installs, re-points and leaves alone): packages/qwen-page-tools.nix.
+    # qwen is machine-wide (the consumer's host profile).
     home.activation.qwenPageTools = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-      export PATH="${pkgs.git}/bin:$PATH"
-      if [ ! -d "${config.home.homeDirectory}/.qwen/extensions/page-tools" ]; then
-        ${lib.getExe pkgs.qwen-code} extensions install \
-          ${cfg.pageToolsMarketplace}:page-tools --auto-update --consent 2>&1 || true
-      fi
+      run ${lib.getExe (pkgs.callPackage ../../packages/qwen-page-tools.nix { })} \
+        ${lib.escapeShellArg "${config.home.homeDirectory}/.qwen/extensions"} \
+        ${lib.escapeShellArg cfg.pageToolsMarketplace}
     '';
   };
 }

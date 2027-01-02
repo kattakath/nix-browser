@@ -151,6 +151,25 @@
                     cat "$out"
                   '';
 
+              # ---- qwen-page-tools: install when missing, re-point a moved marketplace ------
+              #
+              # Against a stub qwen that logs its arguments (packages/qwen-page-tools-test.sh):
+              # missing installs; a git install from another marketplace is uninstalled, then
+              # installed from this one; this marketplace's install, a linked dev copy and a
+              # directory without install metadata are left alone; a failed uninstall stops before any install.
+              qwen-page-tools =
+                let
+                  stubQwen = pkgs.writeShellScript "stub-qwen" ''printf '%s\n' "$*" >> "$QWEN_LOG"; [ "''${QWEN_FAIL:-}" != "$2" ]'';
+                in
+                pkgs.runCommand "qwen-page-tools-check" { nativeBuildInputs = [ pkgs.shellcheck ]; } ''
+                  shellcheck ${./packages/qwen-page-tools-test.sh}
+                  bash ${./packages/qwen-page-tools-test.sh} \
+                    ${
+                      lib.getExe (pkgs.callPackage ./packages/qwen-page-tools.nix { qwenExe = stubQwen; })
+                    } > "$out" 2>&1 || { cat "$out"; exit 1; }
+                  cat "$out"
+                '';
+
               # ---- opera-devtools-mcp: attach only, never relaunch Opera --------------------
               #
               # The launcher built with the stub-driven opera-cdp and a fake chrome-devtools-mcp
