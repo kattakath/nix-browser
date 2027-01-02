@@ -1,7 +1,8 @@
 # The three home modules, evaluated in a throwaway Home Manager config with fixture inputs.
 #
 # - module: everything on, as nix-config's macos profile sets it. Every kind the modules contribute
-#   (package, launchd agent, session variable, activation step, seeded config, build-time check)
+#   (package, launchd agent, session variable, activation step, seeded config, build-time check,
+#   agy MCP server)
 #   is present, with the exact names, so a dropped or renamed piece fails here.
 # - offSwitch: the three enable flags off. The modules contribute nothing of any kind. The bookmarks
 #   module gates on its own flag, not opera's, so "off" names all three.
@@ -104,6 +105,16 @@ let
     extraDependencies = lib.filter (n: n == "pinned-chrome-layout-check") (
       map (d: d.pname or d.name or "") h.home.extraDependencies
     );
+    # agy's MCP servers (pinned-chrome writes them through programs.antigravity-cli).
+    agyServers = lib.sort lib.lessThan (
+      lib.filter (
+        n:
+        lib.elem n [
+          "playwright"
+          "chrome-devtools"
+        ]
+      ) (lib.attrNames (h.programs.antigravity-cli.mcpServers or { }))
+    );
   };
   on = pick (eval true);
   off = pick (eval false);
@@ -115,6 +126,10 @@ let
       "qwenPageTools"
     ];
     agents = [ "opera-cdp-idle" ];
+    agyServers = [
+      "chrome-devtools"
+      "playwright"
+    ];
     configs = [ "opera-bookmarks/config.json" ];
     extraDependencies = [ "pinned-chrome-layout-check" ];
     packages = [
