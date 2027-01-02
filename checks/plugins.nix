@@ -9,9 +9,9 @@
 #   puts them in home.packages is browser-module's assertion (./module-evaluations.nix).
 # - schema-parity: programs.browser.opera.bookmarks.settings is generated 1:1 from the plugin's
 #   config.schema.json, and the module's two assertions fire and stay quiet where they should.
-# - dependencies: every plugin's declared dependency is in this marketplace at a version its range
-#   accepts. The rest of skills' plugin CI (manifest validation, version-bump and shape guards, the
-#   parse pass) comes back as one shared plugin-lib check for every lego, not a copy here.
+# Manifest shape and in-tree dependency ranges are plugin-lib's lib.pluginChecks (flake.nix:
+#   plugin-shape, plugin-deps), shared by every lego; manifest validation and the version bump run
+#   in CI through kattakath/.github's plugin-ci workflow.
 # The schema is read from a PATH LITERAL (builtins.readFile ../…), never from a string into a
 # copied tree: that would be import from derivation under `--no-build`.
 {
@@ -47,51 +47,8 @@ let
       src = "${dir}/opera-pinboards";
       bookmarksSrc = "${dir}/opera-bookmarks";
     };
-
-  # Every plugin's declared dependencies, read from the marketplace manifest and plugin.json files
-  # by path literal (no import from derivation). Only caret ranges are declared today; any other
-  # range form fails here rather than passing unread.
-  manifest = builtins.fromJSON (builtins.readFile ../.claude-plugin/marketplace.json);
-  pluginJson =
-    p: builtins.fromJSON (builtins.readFile (../plugins + "/${p}/.claude-plugin/plugin.json"));
-  names = map (e: e.name) manifest.plugins;
-  # "^X.Y.Z": the same major (the same minor while X is 0) and at least X.Y.Z (npm semver caret).
-  caret =
-    range: v:
-    let
-      want = builtins.splitVersion (lib.removePrefix "^" range);
-      got = builtins.splitVersion v;
-      lead = if builtins.head want == "0" then 2 else 1;
-    in
-    lib.hasPrefix "^" range
-    && lib.take lead want == lib.take lead got
-    && lib.versionAtLeast v (lib.removePrefix "^" range);
-  depLegs = lib.concatMap (
-    p:
-    map (d: {
-      name = "${p} needs ${d.name} ${d.version}";
-      ok = lib.elem d.name names && caret d.version (pluginJson d.name).version;
-    }) ((pluginJson p).dependencies or [ ])
-  ) names;
 in
 {
-  # GOES RED WHEN: a plugin's declared dependency is missing from this marketplace or its version
-  # falls outside the declared range (opera-pinboards needs opera-bookmarks: an unmet range leaves
-  # it disabled at install), a range is not a caret range, or there is no dependency to check.
-  dependencies =
-    let
-      bad = map (l: l.name) (builtins.filter (l: !l.ok) depLegs);
-    in
-    assert lib.assertMsg (
-      depLegs != [ ]
-    ) "plugin dependencies: no plugin declares one, so the check proves nothing";
-    assert lib.assertMsg (
-      bad == [ ]
-    ) "plugin dependencies unmet in the nix-browser marketplace: ${lib.concatStringsSep "; " bad}";
-    pkgs.runCommandLocal "browser-plugin-dependencies" { } ''
-      echo "dependencies: ${lib.concatMapStringsSep ", " (l: l.name) depLegs}, met" | tee "$out"
-    '';
-
   # GOES RED WHEN: any suite fails: opera-bookmarks' file mode, doctor and audit log, pipe drain,
   # pinboard token masking, launcher Node choice, live verbs against a stub CDP server, guard
   # golden cases and README settings table; opera-pinboards' verbs against a stub Pinboards API,

@@ -205,8 +205,14 @@
               browser-plugin-cases = pluginChecks.cases;
               browser-plugins-on-path = pluginChecks.on-path;
               opera-bookmarks-schema-parity = pluginChecks.schema-parity;
-              browser-plugin-dependencies = pluginChecks.dependencies;
               inherit (pluginChecks) plugin-lib-parity;
+            }
+            # plugin-lib's shared marketplace checks: agent-description size, requires-fleet,
+            # hook matcher names (plugin-shape), and every declared dependency met in-tree at a
+            # version its range accepts (plugin-deps; opera-pinboards needs opera-bookmarks).
+            // inputs.plugin-lib.lib.pluginChecks {
+              inherit pkgs;
+              root = marketplace;
             }
             # The modules are launchd agents and Opera's macOS profile: macOS only. Their
             # assertions run at evaluation, so CI's all-systems evaluation covers them on linux.
