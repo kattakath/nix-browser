@@ -6,8 +6,9 @@
 # - offSwitch: the three enable flags off. The modules contribute nothing of any kind. The bookmarks
 #   module gates on its own flag, not opera's, so "off" names all three.
 #
-# The schema fixture is this check's own, not the skills pin's (a pin bump must not turn it RED):
-# one leaf per option type the generator maps, and the `cdp` leaves the module's assertions read.
+# The schema fixture (fixtures/kattakath-skills) is this check's own, not the skills pin's (a pin
+# bump must not turn it RED): one leaf per option type the generator maps, and the `cdp` leaves the
+# module's assertions read.
 {
   lib,
   pkgs,
@@ -17,36 +18,12 @@
   pinnedChrome,
 }:
 let
-  leaf =
-    type: default: extra:
-    {
-      inherit type default;
-      description = "fixture";
-      x-env = "FIXTURE_${lib.toUpper type}";
-    }
-    // extra;
-  schema = {
-    type = "object";
-    properties.cdp = {
-      type = "object";
-      properties = {
-        port = leaf "integer" 9222 {
-          minimum = 1;
-          maximum = 65535;
-        };
-        bind = leaf "string" "127.0.0.1" { };
-        url = leaf "string" "" { };
-        allowRemote = leaf "boolean" false { };
-      };
-    };
-  };
-  # A stand-in for the kattakath/skills tree: only the path the module reads.
-  skills = pkgs.linkFarm "kattakath-skills-fixture" [
-    {
-      name = "plugins/opera-bookmarks/config.schema.json";
-      path = pkgs.writeText "config.schema.json" (builtins.toJSON schema);
-    }
-  ];
+  # A stand-in for the kattakath/skills tree: only the file the module reads. It is the module's
+  # "${kattakath-skills}/…" that reads it at evaluation, so it must already be in the store when
+  # `nix flake check --no-build` (CI) runs: never a derivation (import from derivation), and never a
+  # path value (the interpolation would copy it to a NEW store path, which --no-build never adds:
+  # "path … is not valid"). toString names it inside this flake's own source, already in the store.
+  skills = toString ./fixtures/kattakath-skills;
 
   eval =
     on:
