@@ -3,7 +3,7 @@
 # packager may symlink it, so the link is resolved before ../lib is found.
 # Node 22+ for the built-in WebSocket and fetch; no npm dependencies. lib/cli.mjs checks the
 # runtime itself and exits 64 with one clear line on an older Node.
-# OPERA_BOOKMARKS_NODE pins the runtime (nix-config sets it to a Nix nodejs_22) so a version
+# OPERA_BOOKMARKS_NODE pins the runtime (nix-browser's package sets it to a Nix nodejs_22) so a version
 # manager's older `node` first on PATH (fnm, nvm) cannot win; unset, the PATH `node` runs.
 # Shell builtins only, so it runs where no coreutils are on PATH (a Nix build sandbox): the
 # directory comes from parameter expansion, and `readlink` is used only to follow a symlink.

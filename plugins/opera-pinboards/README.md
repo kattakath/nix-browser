@@ -132,7 +132,7 @@ parallel (one skipped as OPEN_TAB, read as FAIL by 1.8.1, hence SKIP).
 - A search or read (grep, rg, git, cat with no redirect) passes, and so do this plugin's own
   source and `.md` files.
 - **One named exemption from iii, for a Write/Edit only:** a file whose path ends in
-  `/packages/opera-pinboard-check.mjs`, nix-config's read-only Pinboards style canary, which
+  `/packages/opera-pinboard-check.mjs`, nix-browser's read-only Pinboards style canary, which
   needs hover (`Input.dispatchMouseEvent`) and Tab (`Input.dispatchKeyEvent`) for its
   layout-shift and Tab-reach benchmark (operator's choice, 2026-12-22). The same code from
   the shell or an MCP input is still denied; so is any other path holding it.
@@ -199,7 +199,7 @@ File: `$XDG_CONFIG_HOME/opera-pinboards/config.json` (JSON, nested by the dots i
 - **`OPERA_PINBOARDS_USER_TOKEN`** (not a setting: a secret) skips the CDP read of the user
   token in `create`. The offline suite uses it; nothing else needs it.
 
-## For packagers (nix-config and others)
+## For packagers (nix-browser and others)
 
 Keep the directory whole: the CLI reads `../config.schema.json` and
 `../.claude-plugin/plugin.json` relative to `lib/`.

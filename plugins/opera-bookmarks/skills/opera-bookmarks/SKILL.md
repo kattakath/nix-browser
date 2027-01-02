@@ -16,7 +16,7 @@ description: >-
 
 # opera-bookmarks — Opera's bookmark tree through fixed verbs
 
-`opera-bookmarks` below means the command on PATH (nix-config installs it), or else
+`opera-bookmarks` below means the command on PATH (nix-browser's module installs it), or else
 `"${CLAUDE_PLUGIN_ROOT}/scripts/opera-bookmarks"`.
 
 **Rule: every bookmark read or change goes through `opera-bookmarks`.** Bookmarks, Speed

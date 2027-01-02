@@ -5,15 +5,15 @@ keeps agents on its verbs, a read-only doctor and an id-only audit log. They are
 Chromium bookmark tree, so one CLI covers all three. Writes run through Opera's own
 `chrome.bookmarks` API over CDP, so Opera sync carries them.
 
-The CLI moved here from kattakath/nix-config (`packages/opera-bookmarks.mjs`, 44dc5a97) so
-it has one home. This repo stays Nix-agnostic; nix-config packages it from this source (see
-§ For packagers).
+The CLI first moved out of kattakath/nix-config (`packages/opera-bookmarks.mjs`, 44dc5a97)
+into kattakath/skills, then here, so it has one home. kattakath/nix-browser packages it from this source
+(`packages/opera-bookmarks.nix`; see § For packagers).
 
 ## What it ships
 
 | Piece | Event | What it does |
 |---|---|---|
-| `scripts/opera-bookmarks` → `lib/cli.mjs` | `${CLAUDE_PLUGIN_ROOT}/scripts/opera-bookmarks`; on the fleet nix-config puts it on PATH | `roots ls tree find mkdir add mv rm dedupe export mode doctor config version`, `--json` on all; exit 0 ok / 1 failure / 3 write needs live Opera / 64 usage |
+| `scripts/opera-bookmarks` → `lib/cli.mjs` | `${CLAUDE_PLUGIN_ROOT}/scripts/opera-bookmarks`; on the fleet nix-browser's module puts it on PATH | `roots ls tree find mkdir add mv rm dedupe export mode doctor config version`, `--json` on all; exit 0 ok / 1 failure / 3 write needs live Opera / 64 usage |
 | `skills/opera-bookmarks` | — | verbs, exit-code actions, the four recipes (`references/recipes.md`) |
 | `skills/doctor` | `/opera-bookmarks:doctor` | runs `opera-bookmarks doctor`: Node, settings, CDP bind and exposure, live Opera, roots, sync, audit |
 | `scripts/guard.js pre` | `PreToolUse` (Bash, Write/Edit/MultiEdit/NotebookEdit, `mcp__.*`) | denies the shapes below; exit 2, reason on stderr |
@@ -36,7 +36,7 @@ it has one home. This repo stays Nix-agnostic; nix-config packages it from this 
   (measured in nix-config), so it is not used.
 - **A non-Opera endpoint is refused**: the live backend requires `OPR/` in the User-Agent.
 - **Without live Opera, every write exits 3**; reads come from the Bookmarks file.
-- **The CDP port is on demand on the fleet** (nix-config `opera-cdp`, since 1.2.0). Reads
+- **The CDP port is on demand on the fleet** (nix-browser's `opera-cdp`, since 1.2.0). Reads
   need no CDP (file mode). A write runs under a lease:
   `opera-cdp exec -- opera-bookmarks <verb> …` opens the port if it is closed and exports
   `OPERA_CDP_URL` / `OPERA_CDP_PORT`, which the CLI reads before `cdp.port`. Opening the port
@@ -96,7 +96,7 @@ File: `$XDG_CONFIG_HOME/opera-bookmarks/config.json` (JSON, nested by the dots i
   - `.claude/opera-bookmarks.local.md`: that file is per project, but bookmarks belong to a
     user.
 
-## For packagers (nix-config and others)
+## For packagers (nix-browser and others)
 
 Consume these paths from a pinned checkout of this repo. Keep the directory whole: the CLI
 reads `../config.schema.json` and `../.claude-plugin/plugin.json` relative to `lib/`.

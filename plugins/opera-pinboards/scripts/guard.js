@@ -11,7 +11,7 @@
  *     (iii) ad-hoc CDP pinboard code: CDP (a DevTools WebSocket, Runtime.evaluate,
  *           Input.dispatch…) aimed at Pinboards, or any read of the app's `user_token`.
  *   A search or read (grep, rg, git, cat with no redirect, …) passes, and so do edits to this
- *   plugin's own source, to .md files, and to nix-config's style canary (CANARY below).
+ *   plugin's own source, to .md files, and to nix-browser's style canary (CANARY below).
  *
  * A deny exits 2 with the reason on stderr (this repo's convention for a blocking guard).
  * Anything else exits 0 with no output. Deterministic: a command hook, not a prompt hook.
@@ -29,12 +29,12 @@ const CDP_WS = /ws:\/\/(127\.0\.0\.1|localhost|\[::1\]):\d+\/devtools\//;
 const CDP_CALL = /\b(Runtime\.evaluate|Input\.dispatch\w+|Target\.(createTarget|attachToTarget)|webSocketDebuggerUrl|\/json\/(list|new|activate))\b/;
 const USER_TOKEN = /\buser_token\b/;
 /**
- * The one named exemption from (iii) for a WRITE: nix-config's read-only Pinboards style
+ * The one named exemption from (iii) for a WRITE: nix-browser's read-only Pinboards style
  * canary, which drives hover (Input.dispatchMouseEvent) and Tab (Input.dispatchKeyEvent) for
  * its layout-shift and Tab-reach benchmark. Operator's choice, 2026-12-22. Write/Edit only:
  * shell commands and MCP inputs are judged as before.
  */
-// Any repo's packages/opera-pinboard-check.mjs, on purpose: the canary lives in nix-config, but its
+// Any repo's packages/opera-pinboard-check.mjs, on purpose: the canary lives in nix-browser, but its
 // checkout path differs per machine, and the exemption covers only writing that one file name.
 const CANARY = /\/packages\/opera-pinboard-check\.mjs$/;
 const SAFE_READERS = new Set(["grep", "egrep", "fgrep", "rg", "ag", "git", "gh", "cat", "less", "head", "tail", "wc", "ls", "diff", "glab"]);

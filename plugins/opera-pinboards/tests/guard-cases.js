@@ -38,7 +38,7 @@ for (const line of fs.readFileSync(path.join(__dirname, "fixtures", "guard-cases
 const curl = { tool_name: "Bash", tool_input: { command: "curl https://pinboard.opera-api.com/v1/boards/x" } };
 expect("config: guard off", "allow", run(curl, { OPERA_PINBOARDS_GUARD_ENABLE: "false" }));
 expect("config: a custom api.base host is guarded too", "deny", run({ tool_name: "Bash", tool_input: { command: "curl https://pinboards.example.invalid/v1/items" } }, { OPERA_PINBOARDS_API: "https://pinboards.example.invalid/v1" }));
-// (iii)'s one named exemption: nix-config's style canary (hover + Tab benchmark)
+// (iii)'s one named exemption: nix-browser's style canary (hover + Tab benchmark)
 const cdpPinboard = "const u = 'https://pinboard.opera.com/edit/x'; send('Input.dispatchMouseEvent', {}); send('Input.dispatchKeyEvent', {}); send('Runtime.evaluate', {});";
 const write = (/** @type {string} */ file_path) => ({ tool_name: "Write", tool_input: { file_path, content: cdpPinboard } });
 expect("canary: Write of packages/opera-pinboard-check.mjs holding CDP + pinboard", "allow", run(write("/r/nix-config/packages/opera-pinboard-check.mjs")));
