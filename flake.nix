@@ -9,6 +9,14 @@
     # Only the checks use it: a throwaway home-manager config for the module evaluations.
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
+    # The fleet's shared plugin code, which plugins/opera-bookmarks and plugins/opera-pinboards
+    # carry as vendored copies: a plugin installs as its own subtree and cannot import a sibling.
+    # Unpinned, like nix-torrent's copy of this input: checks.plugin-lib-parity holds the copies
+    # byte-identical to the locked rev.
+    plugin-lib = {
+      url = "github:kattakath/plugin-lib";
+      inputs.repo-kit.follows = "repo-kit";
+    };
   };
 
   outputs =
@@ -31,7 +39,8 @@
         #   Opera devtools rail (programs.browser.opera).
         # - opera-bookmarks: the opera-bookmarks and opera-pinboards plugins' Nix side, a
         #   schema-generated config.json and the two PATH wrappers
-        #   (programs.browser.opera.bookmarks). It takes `kattakath-skills` as a module argument.
+        #   (programs.browser.opera.bookmarks). Its options are generated from the plugin's
+        #   schema in this repo, and its plugin trees default to this lego's marketplace.
         # - pinned-chrome: the pinned Chrome for Testing and the two agent browser-rail launchers
         #   (programs.browser.pinnedChrome).
         flake.homeModules.opera = ./modules/home/opera.nix;
@@ -63,16 +72,32 @@
         };
 
         perSystem =
-          { pkgs, ... }:
+          { pkgs, system, ... }:
           let
+            marketplace = pkgs.callPackage ./packages/marketplace.nix { };
+            pluginChecks = import ./checks/plugins.nix {
+              inherit lib pkgs marketplace;
+              pluginLib = inputs.plugin-lib.packages.${system}.default;
+              operaBookmarks = ./modules/home/opera-bookmarks.nix;
+            };
             evalChecks = import ./checks/module-evaluations.nix {
-              inherit lib pkgs home-manager;
+              inherit
+                lib
+                pkgs
+                home-manager
+                marketplace
+                ;
               opera = ./modules/home/opera.nix;
               operaBookmarks = ./modules/home/opera-bookmarks.nix;
               pinnedChrome = ./modules/home/pinned-chrome.nix;
             };
           in
           {
+            # The lego's Claude Code marketplace (opera-bookmarks, opera-pinboards, page-tools), which
+            # a consumer registers as the `nix-browser` marketplace source (the name
+            # .claude-plugin/marketplace.json declares).
+            packages.marketplace = marketplace;
+
             repoKit = {
               devPackages = [ pkgs.git ];
               requiredBins = [ "git" ];
@@ -156,6 +181,13 @@
                     || { cat "$out"; exit 1; }
                   cat "$out"
                 '';
+
+              # The three plugins (checks/plugins.nix says what each one holds).
+              browser-plugin-cases = pluginChecks.cases;
+              browser-plugins-on-path = pluginChecks.on-path;
+              opera-bookmarks-schema-parity = pluginChecks.schema-parity;
+              browser-plugin-dependencies = pluginChecks.dependencies;
+              inherit (pluginChecks) plugin-lib-parity;
             }
             # The modules are launchd agents and Opera's macOS profile: macOS only. Their
             # assertions run at evaluation, so CI's all-systems evaluation covers them on linux.

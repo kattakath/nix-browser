@@ -44,7 +44,7 @@ let
     mkdir -p "$out"
   '';
 
-  # ---- the two agent browser rails (page-tools plugin, github:kattakath/skills) ----
+  # ---- the two agent browser rails (page-tools plugin, ../../plugins/page-tools) ----
   # Every argument lives HERE, so each client config names only a command and has
   # nothing to drift. Claude Code, grok and qwen read the plugin's .mcp.json; agy
   # cannot, so it gets the same two names through programs.antigravity-cli below.

@@ -1,4 +1,4 @@
-# `opera-pinboards` on the user PATH: a thin WRAPPER around the kattakath/skills plugin's own
+# `opera-pinboards` on the user PATH: a thin WRAPPER around the plugin's own
 # launcher, shaped like ./opera-bookmarks.nix (read that header for the why). It runs the
 # plugin tree at `src`, a build-time store path (`programs.browser.opera.pluginDirs.opera-pinboards`); no
 # runtime lookup of installed_plugins.json (lego-flakes spec §9b, D7).
@@ -8,7 +8,7 @@
 # It lists boards through `opera-bookmarks`, and the two plugins move together (pinboards
 # 1.1.0 needs bookmarks' --unmasked, 2.1.0). So it runs with the bookmarks of the SAME tree
 # (`bookmarksSrc`) first on PATH. Measured 2026-12-22: mixing channels (bookmarks 2.1.0 vs
-# 2.0.3) exits 64. checks.<system>.opera-pinboards-on-path keeps the wrapper runnable.
+# 2.0.3) exits 64. checks.<system>.browser-plugins-on-path keeps the wrapper runnable.
 {
   lib,
   writeShellApplication,

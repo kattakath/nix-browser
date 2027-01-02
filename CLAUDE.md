@@ -17,10 +17,12 @@ cannot learn from the code. README.md says what the repository is.
 
 - `homeModules.opera`, `homeModules.opera-bookmarks` and `homeModules.pinned-chrome` are plain
   paths and build from the consumer's `pkgs`. A module never reaches into its consumer: what it
-  cannot know is an option with no default (`opera.pluginDirs`, `pinnedChrome.pageToolsMarketplace`),
-  which the checks set as fixtures. The one exception until the plugins move here: the
-  `kattakath-skills` module argument, because opera-bookmarks generates its options from the
-  plugin's schema and an option cannot read `config`.
+  cannot know is an option with no default (`pinnedChrome.pageToolsMarketplace`), which the checks
+  set as a fixture. `opera.pluginDirs` defaults to this lego's own marketplace.
+- **The plugins live here** (`plugins/`, served as the `nix-browser` marketplace,
+  `packages.marketplace`): opera-bookmarks, opera-pinboards and page-tools. opera-bookmarks'
+  options are generated from its `config.schema.json`, read by path literal. The vendored
+  plugin-lib files stay byte-identical to the locked `plugin-lib` (`plugin-lib-parity`).
 - **Nothing here launches, focuses or relaunches Opera**, in a check or by hand. The package
   tests run against stubs; the probe test runs only the read-only `opera-cdp status` against a
   loopback stand-in. A relaunch under a live lease kills that caller's CDP targets, and a relaunch

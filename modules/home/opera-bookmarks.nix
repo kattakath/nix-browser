@@ -1,23 +1,21 @@
 # `programs.browser.opera.bookmarks`: settings and runtime for the opera-bookmarks plugin's CLI.
 #
-# The CLI, its settings and its tests are the kattakath/skills `opera-bookmarks` plugin,
-# enabled as a Claude Code plugin (the consumer's plugin list; nix-config's operatorIds). Its CLI lives in the
-# plugin's scripts/ (bin/ before 2.0.0), which ../../packages/opera-bookmarks.nix puts on
-# PATH in every shell. The plugin stays Nix-agnostic; this module is the Nix side: the
-# schema-generated config.json, and OPERA_BOOKMARKS_NODE, the Node 22 the plugin's
-# launcher runs on (the shell's `node` may be an older fnm version, which the CLI refuses).
-# The schema is read at the pinned rev (`kattakath-skills`), which must match the plugin
-# version the marketplace serves. `kattakath-skills` is a MODULE ARGUMENT the consumer passes
-# (Home Manager's extraSpecialArgs), not an option: the options below are generated from the
-# schema, and an option declaration cannot read `config`. It goes away when the plugins move
-# into this repo and the schema is read from its own tree.
+# The CLI, its settings and its tests are this lego's `opera-bookmarks` plugin
+# (../../plugins/opera-bookmarks, served by the `nix-browser` marketplace), enabled as a Claude
+# Code plugin by the consumer. Its CLI lives in the plugin's scripts/, which
+# ../../packages/opera-bookmarks.nix puts on PATH in every shell. The plugin stays Nix-agnostic;
+# this module is the Nix side: the schema-generated config.json, and OPERA_BOOKMARKS_NODE, the
+# Node 22 the plugin's launcher runs on (the shell's `node` may be an older fnm version, which
+# the CLI refuses). The schema is read from this repo's own tree by a PATH LITERAL, so it is the
+# schema of the plugin the marketplace serves, and it needs no import from derivation: an
+# option declaration cannot read `config`, so it cannot follow pluginDirs.
 #
 # ONE SOURCE FOR THE SETTINGS: the options are GENERATED from the plugin's own
-# config.schema.json (builtins.fromJSON) at the pinned rev. Type, default, bounds,
-# description and environment variable all come from the schema, and no option list is
-# hand-copied. A new schema leaf becomes an option at the next pin bump, and a removed
-# one disappears; nix-config's checks.<system>.opera-bookmarks-schema-parity proves the two still map
-# 1:1 and that every schema type has a mapping.
+# config.schema.json (builtins.fromJSON). Type, default, bounds, description and environment
+# variable all come from the schema, and no option list is hand-copied. A new schema leaf
+# becomes an option in the same commit, and a removed one disappears;
+# checks.<system>.opera-bookmarks-schema-parity proves the two still map 1:1 and that every
+# schema type has a mapping.
 #
 # upstream-first: grepped home-manager's modules/lib and nixpkgs lib for jsonschema /
 # schema-to-options. Home Manager has mkDAGOrderedFormatWithJsonSchemaValidation, which
@@ -37,7 +35,6 @@
   config,
   lib,
   pkgs,
-  kattakath-skills,
   ...
 }:
 let
@@ -47,8 +44,10 @@ let
   pluginDir = dirs.opera-bookmarks;
   operaBookmarks = pkgs.callPackage ../../packages/opera-bookmarks.nix { src = pluginDir; };
   # The OPTIONS are generated from this schema, and an option declaration cannot read `config`,
-  # so the schema stays on the pin rather than following pluginDirs.
-  schemaFile = "${kattakath-skills}/plugins/opera-bookmarks/config.schema.json";
+  # so the schema is this repo's own file rather than following pluginDirs.
+  schemaFile = ../../plugins/opera-bookmarks/config.schema.json;
+  # The lego's marketplace, the default plugin trees (one derivation with what Claude Code serves).
+  marketplace = pkgs.callPackage ../../packages/marketplace.nix { };
   schema = builtins.fromJSON (builtins.readFile schemaFile);
 
   # JSON Schema leaf -> option type. An unmapped type fails EVAL, naming it, so a new
@@ -139,13 +138,16 @@ in
     settings = toOptions [ ] schema;
   };
 
-  # The plugin trees the two CLI wrappers run (store paths, no default: glue sets them). The
-  # page-tools plugin has no Nix-side reader, so it has no entry here.
+  # The plugin trees the two CLI wrappers run (store paths). The page-tools plugin has no Nix-side
+  # reader, so it has no entry here.
   options.programs.browser.opera.pluginDirs = lib.genAttrs [ "opera-bookmarks" "opera-pinboards" ] (
     p:
     lib.mkOption {
       type = lib.types.str;
-      description = "The ${p} plugin tree its CLI wrapper runs (a store path). Glue sets it; after the nix-browser lift it is that lego's marketplace.";
+      # An option default, not a mkDefault in config: a consumer's mkDefault still wins.
+      default = "${marketplace}/plugins/${p}";
+      defaultText = lib.literalExpression ''"''${nix-browser.packages.''${system}.marketplace}/plugins/${p}"'';
+      description = "The ${p} plugin tree its CLI wrapper runs (a store path). Defaults to this lego's own marketplace, the tree a consumer registers with Claude Code.";
     }
   );
 

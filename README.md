@@ -41,10 +41,12 @@ programs.browser.pinnedChrome = {
 };
 ```
 
-- **`kattakath-skills` module argument.** The opera-bookmarks module reads the plugin's
-  `config.schema.json` from a `kattakath-skills` module argument (Home Manager's
-  `extraSpecialArgs`), because its options are generated from that schema and an option cannot
-  read `config`. It goes away when the plugins move into this repo.
+- **The plugins.** `packages.<system>.marketplace` is a Claude Code marketplace named
+  `nix-browser` (opera-bookmarks, opera-pinboards, page-tools). Register it as a directory
+  marketplace source; `programs.browser.opera.pluginDirs` defaults to its plugin trees, so the
+  CLIs on PATH and the plugins Claude Code serves are one store path. opera-pinboards depends on
+  opera-bookmarks (`^2.1.0`); `browser-plugin-dependencies` fails if this marketplace stops
+  satisfying it.
 - **Host pkgs.** The modules build from your `pkgs`. This flake's own nixpkgs only builds its
   checks.
 - **Off means off.** With the three enable flags off the modules contribute no package, agent,

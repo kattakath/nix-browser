@@ -4,7 +4,7 @@
 # Why it exists: the plugin's scripts/ is on PATH only INSIDE Claude Code sessions. Retiring the
 # profile command (c7dde179) broke every caller outside a session: a LaunchAgent service
 # that shells out to `opera-bookmarks` failed with FileNotFoundError (2026-12-09).
-# checks.<system>.opera-bookmarks-on-path keeps it from regressing silently.
+# checks.<system>.browser-plugins-on-path keeps it from regressing silently.
 #
 # ONE VERSION CHANNEL: it runs the plugin tree at `src`, a build-time store path
 # (`programs.browser.opera.pluginDirs.opera-bookmarks`). No runtime lookup of installed_plugins.json: after

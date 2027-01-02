@@ -1,0 +1,70 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-marketplace.json",
+  "name": "nix-browser",
+  "owner": {
+    "name": "Ismail Kattakath",
+    "url": "https://github.com/kattakath"
+  },
+  "metadata": {
+    "description": "The nix-browser lego's Claude Code plugins: opera-bookmarks and opera-pinboards, the CLIs, guards and skills for Opera's bookmarks, Speed Dial and Pinboards, and page-tools, the three browser rails (Playwright on Chrome, Chrome for Testing, and Opera in the background)."
+  },
+  "plugins": [
+    {
+      "name": "opera-bookmarks",
+      "description": "Opera bookmarks, Speed Dial and Pinboards through one deterministic CLI (ls, tree, find, mkdir, add, mv, rm to Trash, dedupe, export, doctor) that writes through Opera's own API over CDP so sync carries it. Ships the CLI under scripts/ (a packager may put it on PATH), a guard that blocks Bookmarks-file edits, ad-hoc chrome.bookmarks scripts and unpreviewed bulk removals, a read-only doctor, an id-only audit log, and one settings schema external packagers can derive options from.",
+      "author": {
+        "name": "Ismail Kattakath"
+      },
+      "category": "productivity",
+      "keywords": [
+        "opera",
+        "bookmarks",
+        "speed-dial",
+        "pinboards",
+        "cdp",
+        "hooks"
+      ],
+      "homepage": "https://github.com/kattakath/nix-browser/tree/main/plugins/opera-bookmarks",
+      "license": "MIT",
+      "source": "./plugins/opera-bookmarks"
+    },
+    {
+      "name": "opera-pinboards",
+      "description": "Opera Pinboards through one deterministic CLI over Opera's Pinboards API. Board ids and tokens come only from the pinboard bookmarks (via opera-bookmarks); tokens are never printed. Every write backs the board up first, add and create are idempotent, bulk edits preview until --apply. Ships a guard that keeps agents off raw API calls and ad-hoc CDP pinboard scripts.",
+      "author": {
+        "name": "Ismail Kattakath"
+      },
+      "category": "productivity",
+      "keywords": [
+        "opera",
+        "pinboards",
+        "bookmarks",
+        "cdp",
+        "hooks"
+      ],
+      "homepage": "https://github.com/kattakath/nix-browser/tree/main/plugins/opera-pinboards",
+      "license": "MIT",
+      "source": "./plugins/opera-pinboards"
+    },
+    {
+      "name": "page-tools",
+      "description": "Three browser rails for any MCP client: Playwright MCP drives the operator's real, logged-in Chrome tab by tab; chrome-devtools-mcp debugs in a throwaway, pinned Chrome for Testing; and chrome-devtools-mcp attaches to the operator's own Opera, background-only, with a guard that denies focus-stealing calls.",
+      "author": {
+        "name": "Ismail Kattakath"
+      },
+      "category": "browser",
+      "keywords": [
+        "requires-fleet",
+        "playwright",
+        "chrome-devtools",
+        "chrome",
+        "opera",
+        "browser",
+        "mcp"
+      ],
+      "homepage": "https://github.com/kattakath/nix-browser/tree/main/plugins/page-tools",
+      "license": "MIT",
+      "source": "./plugins/page-tools"
+    }
+  ]
+}

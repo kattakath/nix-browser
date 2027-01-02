@@ -1,4 +1,4 @@
-# The three home modules, evaluated in a throwaway Home Manager config with fixture inputs.
+# The three home modules, evaluated in a throwaway Home Manager config.
 #
 # - module: everything on, as nix-config's macos profile sets it. Every kind the modules contribute
 #   (package, launchd agent, session variable, activation step, seeded config, build-time check,
@@ -7,9 +7,8 @@
 # - offSwitch: the three enable flags off. The modules contribute nothing of any kind. The bookmarks
 #   module gates on its own flag, not opera's, so "off" names all three.
 #
-# The schema fixture (fixtures/kattakath-skills) is this check's own, not the skills pin's (a pin
-# bump must not turn it RED): one leaf per option type the generator maps, and the `cdp` leaves the
-# module's assertions read.
+# The bookmarks module reads the plugin's schema from this repo (../plugins/opera-bookmarks), and
+# `pluginDirs` is left unset, so its default (this lego's marketplace) is what the wrappers get.
 {
   lib,
   pkgs,
@@ -17,20 +16,13 @@
   opera,
   operaBookmarks,
   pinnedChrome,
+  marketplace,
 }:
 let
-  # A stand-in for the kattakath/skills tree: only the file the module reads. It is the module's
-  # "${kattakath-skills}/…" that reads it at evaluation, so it must already be in the store when
-  # `nix flake check --no-build` (CI) runs: never a derivation (import from derivation), and never a
-  # path value (the interpolation would copy it to a NEW store path, which --no-build never adds:
-  # "path … is not valid"). toString names it inside this flake's own source, already in the store.
-  skills = toString ./fixtures/kattakath-skills;
-
   eval =
     on:
     (home-manager.lib.homeManagerConfiguration {
       inherit pkgs;
-      extraSpecialArgs.kattakath-skills = skills;
       modules = [
         opera
         operaBookmarks
@@ -49,10 +41,6 @@ let
               # One non-default setting (still loopback), so a config.json is seeded and the
               # check covers that kind too.
               bookmarks.settings.cdp.bind = "::1";
-              pluginDirs = {
-                opera-bookmarks = "${pkgs.emptyDirectory}";
-                opera-pinboards = "${pkgs.emptyDirectory}";
-              };
               preferences.ui.dark_skin = true;
               userStyles = [
                 {
@@ -158,6 +146,13 @@ in
     assert lib.assertMsg (
       on == expectedOn
     ) "browser-module: the modules' contributions changed: ${builtins.toJSON on}";
+    # pluginDirs is unset above, so the wrappers run this lego's marketplace (the default).
+    assert lib.assertMsg (
+      (eval true).programs.browser.opera.pluginDirs == {
+        opera-bookmarks = "${marketplace}/plugins/opera-bookmarks";
+        opera-pinboards = "${marketplace}/plugins/opera-pinboards";
+      }
+    ) "browser-module: pluginDirs does not default to this lego's marketplace plugin trees";
     pkgs.runCommand "browser-module" { }
       "echo 'browser on: ${toString (lib.length on.packages)} packages, ${toString (lib.length on.agents)} agent, ${toString (lib.length on.sessionVariables)} session variables, every kind present' > $out";
   offSwitch =
